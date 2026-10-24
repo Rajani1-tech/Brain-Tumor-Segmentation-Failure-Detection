@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "fractions": [
+    0.65,
+    0.1,
+    0.125,
+    0.125
+  ],
+  "counts": {
+    "train": 812,
+    "val": 125,
+    "detect": 157,
+    "test": 157
+  },
+  "splits_sha256": "7dcf0acd5eb3709895684b45447f00fa0467b14f6609318082a406aca08edfa1"
+}
