@@ -11,3 +11,4 @@ splits/*.csv
 *.nii
 *.nii.gz
 *.tar
+logs/
