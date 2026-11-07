@@ -20,7 +20,8 @@ def load(split):
     v = fdir / f"vlm_{split}.csv"
     return df.merge(pd.read_csv(v), on="patient_id") if v.exists() else df
 
-dd, dt = load("detect"), load("test")
+dd = pd.concat([load(sp) for sp in cfg.failure.fit_splits], ignore_index=True)
+dt = load("test")
 kinds = ["uncertainty"] + (["vlm", "combined"] if feature_columns(dd, "vlm") else [])
 if len(kinds) == 1:
     print("No VLM features found (features/vlm_*.csv) -> running uncertainty-only.")

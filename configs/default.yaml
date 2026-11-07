@@ -26,9 +26,10 @@ model:
 
 train:
   max_epochs: 100
-  lr: 1.0e-3
+  lr: 2.0e-4
+  warmup_epochs: 3
   weight_decay: 1.0e-5
-  amp: true
+  precision: bf16
   grad_clip: 12.0
   val_interval: 5
   val_max_cases: 40     # periodic validation subset (full val at the end)
@@ -41,6 +42,7 @@ infer:
   threshold: 0.5
 
 failure:
+  fit_splits: [detect, val]    # splits the detector is fitted on (NOT test)
   dice_threshold: 0.85            # PRIMARY failure definition: WT Dice < threshold. Fix BEFORE looking at test.
   sensitivity_thresholds: [0.80, 0.90]
   fpr_targets: [0.05, 0.10]
