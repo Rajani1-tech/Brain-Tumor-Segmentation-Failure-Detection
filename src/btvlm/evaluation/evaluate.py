@@ -26,6 +26,8 @@ def evaluate_loader(model, loader, cfg, device, with_hd95=True, desc="eval"):
         if cuda:
             torch.cuda.synchronize()
         dt = time.perf_counter() - t0
+        if not torch.isfinite(probs).all():
+            raise RuntimeError(f"Non-finite predictions for {batch['id'][0]}")
         pred = (probs[0] > cfg.infer.threshold).cpu().numpy()
         rows.append({"patient_id": batch["id"][0], "infer_time_s": dt,
                      "peak_gpu_mb": torch.cuda.max_memory_allocated() / 2**20 if cuda else np.nan,
@@ -36,7 +38,7 @@ def evaluate_loader(model, loader, cfg, device, with_hd95=True, desc="eval"):
 def summarize(df, n_boot=2000):
     out = {}
     for c in df.columns:
-        if c == "patient_id" or c.startswith(("gt_vox", "pred_vox")):
+        if not pd.api.types.is_numeric_dtype(df[c]) or c.startswith(("gt_vox", "pred_vox")):
             continue
         v = df[c].to_numpy(float)
         v = v[np.isfinite(v)]

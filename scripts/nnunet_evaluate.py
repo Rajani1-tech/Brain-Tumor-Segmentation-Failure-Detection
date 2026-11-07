@@ -11,7 +11,7 @@ from btvlm.cli import get_cfg
 from btvlm.data.splits import load_split_ids
 from btvlm.data.validate import index_patients, patient_files
 from btvlm.evaluation.evaluate import summarize
-from btvlm.evaluation.metrics import segmentation_metrics
+from btvlm.evaluation.metrics import REGIONS, segmentation_metrics
 
 def extra(ap):
     ap.add_argument("--pred-dir", required=True)
@@ -20,13 +20,15 @@ def extra(ap):
 
 cfg, args = get_cfg(__doc__, extra)
 idx = index_patients(cfg.paths.data_root)
-def regions(m):  # nnU-Net labels -> WT, TC, ET
-    return np.stack([m > 0, np.isin(m, [2, 3]), m == 3])
+def regions(m):  # nnU-Net labels (1=ED,2=NCR,3=ET) -> channels in REGIONS order
+    d = {"WT": m > 0, "TC": np.isin(m, [2, 3]), "ET": m == 3}
+    return np.stack([d[r] for r in REGIONS])
 rows = []
 for pid in tqdm(load_split_ids(cfg.paths.splits_dir, args.split)):
     pred = regions(np.asarray(nib.load(str(Path(args.pred_dir) / f"{pid}.nii.gz")).dataobj).astype(np.uint8))
     g = np.asarray(nib.load(str(patient_files(idx[pid])["seg"])).dataobj)
-    gt = np.stack([g > 0, np.isin(g, [1, 4]), g == 4])
+    gd = {"WT": g > 0, "TC": np.isin(g, [1, 4]), "ET": g == 4}
+    gt = np.stack([gd[r] for r in REGIONS])
     rows.append({"patient_id": pid, "split": args.split, **segmentation_metrics(pred, gt)})
 df = pd.DataFrame(rows)
 out = Path(cfg.paths.results) / args.tag; out.mkdir(parents=True, exist_ok=True)

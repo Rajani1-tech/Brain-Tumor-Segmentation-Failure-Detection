@@ -9,7 +9,8 @@ Conventions (documented for the paper):
 import numpy as np
 from scipy import ndimage
 
-REGIONS = ["WT", "TC", "ET"]
+# MUST match channel order of MONAI ConvertToMultiChannelBasedOnBratsClasses: [TC, WT, ET]
+REGIONS = ["TC", "WT", "ET"]
 HD95_PENALTY = 373.13
 _STRUCT = ndimage.generate_binary_structure(3, 1)
 
