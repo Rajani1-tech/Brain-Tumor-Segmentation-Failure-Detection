@@ -8,3 +8,10 @@ Features (fixed, exactly three; class names to be confirmed from the demo output
 Detectors: VLM-only = logistic regression (C=0.1) on features 1-3.
  Combined = logistic regression (C=0.1) on raw WT entropy + features 1-3.
 Failure = WT Dice < 0.85 (sensitivity 0.90). Fit on detect+val, evaluate once on test.
+
+## Preprocessing selection rule (added before any VLM feature was extracted)
+Two intensity scalings are compared on the first 40 validation IMAGES only: "p995" (clip at the 99.5th
+percentile of brain voxels) and "match" (brain-voxel quantiles mapped onto the HLIP demo scan).
+Rule: choose the scaling under which more of the 40 patients are classified 'glioma' by argmax
+(all BraTS patients have gliomas). Tie: choose p995. Segmentation Dice and failures are never used.
+Orientation (--axes/--flips) is chosen by visual match with the demo picture only.
