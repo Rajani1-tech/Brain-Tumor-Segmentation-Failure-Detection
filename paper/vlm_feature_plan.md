@@ -15,3 +15,10 @@ percentile of brain voxels) and "match" (brain-voxel quantiles mapped onto the H
 Rule: choose the scaling under which more of the 40 patients are classified 'glioma' by argmax
 (all BraTS patients have gliomas). Tie: choose p995. Segmentation Dice and failures are never used.
 Orientation (--axes/--flips) is chosen by visual match with the demo picture only.
+
+## Final preprocessing configuration
+Selected after visual comparison with the official HLIP demo:
+- Intensity scaling: p995 (selected by the preregistered 40-patient rule).
+- NIfTI axes: 2,1,0.
+- Flips: none.
+- Number of slices: 48.
