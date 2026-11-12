@@ -19,19 +19,57 @@ def bootstrap_ci(fn, *arrays, n_boot=2000, alpha=0.05, seed=0):
         return float("nan"), float("nan")
     return tuple(np.percentile(vals, [100 * alpha / 2, 100 * (1 - alpha / 2)]).tolist())
 
-
-def paired_bootstrap_diff(fn, y, score_a, score_b, n_boot=2000, alpha=0.05, seed=0):
-    """CI + two-sided bootstrap p-value for fn(y, a) - fn(y, b) on the SAME resampled patients."""
+def paired_bootstrap_diff(fn, y, score_a, score_b,
+                          n_boot=2000, alpha=0.05, seed=0):
+    """Paired patient-bootstrap CI for metric(a) - metric(b)."""
     rng = np.random.default_rng(seed)
     y, a, b = map(np.asarray, (y, score_a, score_b))
-    n, diffs = len(y), []
+
+    # Actual observed difference on the original test set.
+    observed = float(fn(y, a) - fn(y, b))
+
+    n = len(y)
+    diffs = []
+
     for _ in range(n_boot):
         idx = rng.integers(0, n, n)
         try:
-            diffs.append(fn(y[idx], a[idx]) - fn(y[idx], b[idx]))
+            d = fn(y[idx], a[idx]) - fn(y[idx], b[idx])
         except ValueError:
             continue
-    diffs = np.array(diffs)
-    lo, hi = np.percentile(diffs, [100 * alpha / 2, 100 * (1 - alpha / 2)])
-    p = 2 * min((diffs <= 0).mean(), (diffs >= 0).mean())
-    return dict(diff=float(np.mean(diffs)), ci_low=float(lo), ci_high=float(hi), p_boot=float(min(p, 1)))
+
+        if np.isfinite(d):
+            diffs.append(d)
+
+    if not diffs:
+        return {
+            "diff": observed,
+            "ci_low": float("nan"),
+            "ci_high": float("nan"),
+            "p_boot": float("nan"),
+            "n_valid": 0,
+            "n_requested": n_boot,
+        }
+
+    diffs = np.asarray(diffs)
+
+    lo, hi = np.percentile(
+        diffs,
+        [100 * alpha / 2, 100 * (1 - alpha / 2)]
+    )
+
+    n_valid = len(diffs)
+
+    p_lower = (np.count_nonzero(diffs <= 0) + 1) / (n_valid + 1)
+    p_upper = (np.count_nonzero(diffs >= 0) + 1) / (n_valid + 1)
+
+    p = min(1.0, 2 * min(p_lower, p_upper))
+
+    return {
+        "diff": observed,
+        "ci_low": float(lo),
+        "ci_high": float(hi),
+        "p_boot": float(min(p, 1)),
+        "n_valid": len(diffs),
+        "n_requested": n_boot,
+    }
