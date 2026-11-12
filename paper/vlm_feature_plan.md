@@ -22,3 +22,13 @@ Selected after visual comparison with the official HLIP demo:
 - NIfTI axes: 2,1,0.
 - Flips: none.
 - Number of slices: 48.
+
+## Primary analysis (fixed before any test result was read)
+- Primary: Combined (WT entropy + 3 HLIP features) vs raw WT entropy, AUROC, failure = WT Dice < 0.85,
+  paired patient bootstrap (2000 resamples). All other comparisons, thresholds (0.80, 0.90) and metrics are
+  secondary and descriptive; no multiplicity correction is applied to them.
+- Extra pre-specified control: size-only detector (logistic regression on the 3 predicted-volume features).
+- Development check on detect+val (cross-validated, before the final run): VLM-only AUROC about 0.51,
+  Combined about 0.82, raw entropy about 0.86 at threshold 0.85. No feature, threshold or setting was
+  changed in response.
+- Final run: scripts/06_failure_detection.py, executed once, guarded by a run-once lock that records the commit.
