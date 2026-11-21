@@ -25,7 +25,8 @@ CONTEXT_LENGTH = 256
 # ----------------------------------------------------------------- numpy helpers (tested without torch)
 def load_vol(path):
     import nibabel as nib
-    return np.asarray(nib.load(str(path)).dataobj, dtype=np.float32)
+    # canonical RAS so that array axis 1 increases toward ANTERIOR, whatever the file's orientation
+    return np.asarray(nib.as_closest_canonical(nib.load(str(path))).dataobj, dtype=np.float32)
 
 
 def axial_indices(vol, n=N_SLICES, central=CENTRAL):
