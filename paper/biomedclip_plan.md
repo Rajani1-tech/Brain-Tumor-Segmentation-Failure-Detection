@@ -48,3 +48,10 @@ StandardScaler + class-balanced logistic regression, C = 0.1, no tuning.
 - Results are reported either way, labelled exploratory, stating that two VLMs were examined
   (HLIP primary, BiomedCLIP exploratory) and that no multiplicity correction is applied.
 - Pool A includes test patients whose other results have already been seen; this is stated in the paper.
+
+## Deviation 1 (before any extraction): image orientation bug fix
+The preview montage showed the images posterior-up (cerebellum at the top of the lowest slices), contradicting the plan's
+"anterior up". Cause: BraTS volumes are stored with the anterior-posterior axis reversed relative to the row flip used.
+Fix: volumes are reoriented to canonical RAS when loaded. Slice selection, scaling, prompts, features and detectors are
+unchanged. Left-right follows the canonical convention (patient's left on the image left). No BiomedCLIP result had
+been analysed at this point (features had been printed for one validation patient only).
