@@ -24,16 +24,17 @@ PubMed Central figure-caption pairs.
 
 - Modalities: FLAIR and T1ce.
 - MRI volumes were processed in canonical RAS orientation.
-- Intensities were clipped at the 99.5th percentile of nonzero voxels.
-- Sixteen axial slices were sampled across the central 60% of the
-  FLAIR brain extent.
+- Up to 16 unique axial slice indices were selected from the central
+  60% of the FLAIR brain extent. Sixteen evenly spaced positions were
+  rounded to integer indices and deduplicated.
 - The same slice indices were used for both modalities.
 - Each modality used its own 99.5th-percentile nonzero intensity for clipping.
 - Intensities were scaled to 0–255 uint8; images were transposed and flipped to display anterior up.
 - Grayscale slices were replicated into three channels, followed by BiomedCLIP's preprocessing transform.
-- Sixteen slice positions were requested. Because indices are rounded and passed through `np.unique`, the implementation does not guarantee 16 unique slices for every volume.
 
 ### Text prompts
+
+Template: `"this is a photo of " + label`.
 
 1. brain MRI showing a tumor
 2. normal brain MRI
@@ -156,11 +157,8 @@ features, prompts, data, and protocol.
   untouched final test set.
 - Pool B is cross-validation on a restricted patient pool, not an
   independent external test set.
-- Bootstrap confidence intervals and paired differences are
-  calculated from fixed out-of-fold predictions. They do not
-  incorporate variability from retraining the complete CV pipeline.
 - The reported `p_boot` values are two-sided bootstrap tail-proportion estimates based on the proportion of resampled differences at or beyond zero. They are not conventional null-based hypothesis-test p-values.
-- The percentile bootstrap intervals condition on the fixed out-of-fold predictions and do not capture variability from retraining the cross-validation pipeline.
+- Bootstrap confidence intervals and paired differences are calculated from fixed out-of-fold predictions. They are conditional on these predictions and do not incorporate variability from retraining the complete cross-validation pipeline.
 - The number of failures is relatively small, particularly at
   WT Dice < 0.85.
 - These results should not be generalized to all biomedical VLMs.
