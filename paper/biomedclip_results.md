@@ -28,8 +28,10 @@ PubMed Central figure-caption pairs.
 - Sixteen axial slices were sampled across the central 60% of the
   FLAIR brain extent.
 - The same slice indices were used for both modalities.
-- Grayscale slices were replicated into three channels.
-- Total: 32 images per patient across the two modalities.
+- Each modality used its own 99.5th-percentile nonzero intensity for clipping.
+- Intensities were scaled to 0–255 uint8; images were transposed and flipped to display anterior up.
+- Grayscale slices were replicated into three channels, followed by BiomedCLIP's preprocessing transform.
+- Sixteen slice positions were requested. Because indices are rounded and passed through `np.unique`, the implementation does not guarantee 16 unique slices for every volume.
 
 ### Text prompts
 
@@ -47,7 +49,7 @@ PubMed Central figure-caption pairs.
 - `feat_bmc_margin_sd`: standard deviation of the tumor margin
   across input images.
 
-The three features were used in the BiomedCLIP-only detector.
+The three features were used in the BiomedCLIP-only detector. Cosine similarities were multiplied by the model's learned exponential logit scale before calculating the margins and four-prompt softmax entropy.
 
 ## 3. Evaluation protocol
 
@@ -59,8 +61,9 @@ The three features were used in the BiomedCLIP-only detector.
 - Logistic regression regularization: C = 0.1.
 - Cross-validation: repeated stratified 5-fold CV, 10 repeats,
   seeds 42–51.
-- Out-of-fold decision scores were averaged per patient.
-- Paired patient bootstrap: 2,000 resamples.
+- Out-of-fold decision scores from the 10 repeats were averaged per patient for the learned detectors.
+- The raw entropy baseline was evaluated directly using its existing uncertainty score, without fitting a detector.
+- Paired patient bootstrap: 2,000 resamples, applied to fixed out-of-fold predictions.
 
 ### Evaluation pools
 
@@ -156,8 +159,8 @@ features, prompts, data, and protocol.
 - Bootstrap confidence intervals and paired differences are
   calculated from fixed out-of-fold predictions. They do not
   incorporate variability from retraining the complete CV pipeline.
-- The reported `p_boot` values are bootstrap tail-proportion
-  estimates, not conventional hypothesis-test p-values.
+- The reported `p_boot` values are two-sided bootstrap tail-proportion estimates based on the proportion of resampled differences at or beyond zero. They are not conventional null-based hypothesis-test p-values.
+- The percentile bootstrap intervals condition on the fixed out-of-fold predictions and do not capture variability from retraining the cross-validation pipeline.
 - The number of failures is relatively small, particularly at
   WT Dice < 0.85.
 - These results should not be generalized to all biomedical VLMs.
