@@ -1,9 +1,9 @@
-Primary failure-detection evaluation
-Recorded: 2026-11-22
-Evaluation commit: 5976bd4ceb399d4f5439d107e2806cb07c7a190c
-Current commit at audit: 4ee1c27d14cf07ef300b967fb9ecafbd407047b0
-
-SHA256 checksums:
+# Primary failure-detection evaluation
+# Recorded: 2026-11-22
+# Evaluation commit: 5976bd4ceb399d4f5439d107e2806cb07c7a190c
+# Current commit at audit: 4ee1c27d14cf07ef300b967fb9ecafbd407047b0
+#
+# SHA-256 checksums:
 
 795cc0a3d789519fa68566fb26976e924a51c2504e5698b2a4db2508f03f8e3e  scripts/06_failure_detection.py
 fb62ea6c905f129954a8ad99965c6b4ba1e6b81a775f9ab4841b0e5ed2b0b947  src/btvlm/failure/detector.py
